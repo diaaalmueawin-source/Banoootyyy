@@ -1,0 +1,599 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>مملكة الحب الأبدية | ضياء ومنى</title>
+    <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@700&family=Reem+Kufi:wght@600&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.5.1/dist/confetti.browser.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <style>
+        :root { 
+            --bg-dark: #0a0a0a; 
+            --royal-red: #a30000; 
+            --gold-color: #ffd700; 
+            --error-red: #ff3333;
+            --dark-gold: #b8860b;
+        }
+        * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; margin: 0; padding: 0; }
+        body { font-family: 'Amiri', serif; background: var(--bg-dark); background-image: radial-gradient(circle at 50% 50%, #1a0000 0%, #0a0a0a 100%); min-height: 100vh; color: white; overflow-x: hidden; position: relative; }
+        
+        /* تأثير القلوب المتساقطة */
+        .heart-fall { position: fixed; top: -10%; color: rgba(255, 0, 0, 0.6); font-size: 20px; pointer-events: none; z-index: 0; animation: falling linear infinite; }
+        @keyframes falling { to { transform: translateY(110vh) rotate(360deg); } }
+
+        .page { display: none; width: 100%; min-height: 100vh; flex-direction: column; align-items: center; z-index: 10; padding: 20px; position: relative; }
+        .active-page { display: flex !important; animation: fadeIn 0.8s ease; }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+        /* تنسيق الحاوية الأساسي - إجباري جهة اليسار */
+/* التنسيق الصحيح للصفحات لضمان ظهور المحتوى */
+.page {
+    display: none; /* مخفي افتراضياً */
+    width: 100%;
+    min-height: 100vh;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    padding-top: 20px; /* مساحة للأيقونات اللي فوق */
+    position: relative;
+}
+
+/* الكلاس اللي بيظهر الصفحة */
+.active-page {
+    display: flex !important;
+}
+
+/* تنسيق الأيقونات على الشمال */
+#main-top-icons {
+    position: fixed !important;
+    top: 20px !important;
+    left: 20px !important; /* ثابت شمال */
+    right: auto !important;
+    display: none; /* بيتحول لـ flex بالجافاسكريبت */
+    flex-direction: row !important;
+    gap: 12px !important;
+    z-index: 9999 !important;
+    direction: ltr !important;
+}
+
+.mini-icon {
+    width: 40px !important;
+    height: 40px !important;
+    background: rgba(163, 0, 0, 0.9) !important;
+    border: 1.5px solid var(--gold-color) !important;
+    border-radius: 50% !important;
+    display: flex !important;
+    justify-content: center !important;
+    align-items: center !important;
+    cursor: pointer !important;
+    font-size: 1.2rem !important;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.5) !important;
+}
+
+.active-page {
+    display: flex !important;
+}
+
+.mini-icon:active {
+    transform: scale(0.9);
+}
+        .mini-icon { width: 40px; height: 40px; background: rgba(163, 0, 0, 0.9); border: 2px solid var(--gold-color); border-radius: 50%; display: flex; justify-content: center; align-items: center; cursor: pointer; font-size: 1.1rem; }
+        .back-nav { position: absolute; top: 15px; right: 15px; width: 40px; height: 40px; background: var(--royal-red); border: 1px solid var(--gold-color); border-radius: 50%; display: flex; justify-content: center; align-items: center; cursor: pointer; z-index: 2000; }
+
+        /* تسجيل الدخول */
+        #login-page { justify-content: center; padding: 20px; }
+        .login-card { background: rgba(255, 255, 255, 0.04); backdrop-filter: blur(20px); border: 1px solid rgba(255, 215, 0, 0.1); padding: 25px; border-radius: 25px; width: 100%; max-width: 340px; text-align: center; box-shadow: 0 20px 50px rgba(0, 0, 0, 0.9); }
+        .profile-img { width: 130px; height: 130px; border-radius: 50%; border: 4px solid var(--royal-red); margin: -40px auto 15px; background: url('https://i.postimg.cc/7LGMtKzB/Gemini-Generated-Image-yh8q2jyh8q2jyh8q.png') center/cover; }
+        .input-group { margin-bottom: 12px; text-align: right; }
+        .input-group label { display: block; color: var(--royal-red); margin-bottom: 4px; font-weight: bold; font-size: 0.9rem; }
+        .input-group input { width: 100%; padding: 12px; border-radius: 12px; border: none; background: #fff; color: #000; text-align: center; outline: none; }
+        
+        .remember-me { display: flex; align-items: center; gap: 8px; margin-bottom: 15px; cursor: pointer; color: var(--gold-color); font-size: 0.9rem; font-family: 'Reem Kufi'; justify-content: center; }
+        .remember-me input { cursor: pointer; accent-color: var(--royal-red); }
+
+        .login-btn { width: 100%; padding: 12px; border-radius: 12px; border: none; background: linear-gradient(90deg, #a30000, #660000); color: white; cursor: pointer; font-family: 'Reem Kufi'; font-size: 1.2rem; box-shadow: 0 5px 15px rgba(163, 0, 0, 0.4); transition: transform 0.2s; }
+        .login-btn:active { transform: scale(0.95); }
+
+        /* البوابة */
+        .menu-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 15px; width: 100%; max-width: 400px; margin-top: 20px; }
+        .menu-item { background: rgba(163, 0, 0, 0.1); border: 1px solid rgba(255, 215, 0, 0.2); padding: 20px 10px; border-radius: 20px; text-align: center; cursor: pointer; display: flex; flex-direction: column; gap: 8px; transition: transform 0.2s; }
+        .menu-item:active { transform: scale(0.92); }
+        .menu-item.wide { grid-column: span 2; }
+        .menu-item span { font-size: 0.85rem; font-family: 'Reem Kufi'; color: var(--gold-color); }
+
+        .header h1 { color: var(--gold-color); font-family: 'Reem Kufi', sans-serif; font-size: clamp(1.5rem, 8vw, 2.2rem); text-shadow: 2px 2px 10px rgba(255, 215, 0, 0.3); margin-top: 60px; text-align: center; }
+
+        /* العداد */
+        .timer-container { background: rgba(255, 255, 255, 0.05); backdrop-filter: blur(10px); border: 2px solid var(--royal-red); border-radius: 20px; padding: 15px; width: 95%; max-width: 360px; text-align: center; box-shadow: 0 0 20px rgba(163, 0, 0, 0.3); margin-bottom: 20px; }
+        .timer-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+        .timer-box { background: rgba(163, 0, 0, 0.2); padding: 12px 5px; border-radius: 12px; border: 1px solid rgba(255, 215, 0, 0.1); }
+        .timer-box span { display: block; color: var(--gold-color); font-size: 1.5rem; font-weight: bold; font-family: 'monospace'; }
+        .love-letter { background: rgba(163, 0, 0, 0.1); padding: 20px; border-radius: 15px; border-right: 4px solid var(--gold-color); width: 95%; max-width: 360px; text-align: center; font-size: 1.1rem; margin-bottom: 25px; line-height: 1.6; }
+
+        /* صفحة الهدايا */
+        .welcome-box { border: 2px solid var(--gold-color); background: rgba(163, 0, 0, 0.2); padding: 10px 25px; border-radius: 50px; color: white; font-size: 1.2rem; margin-top: 40px; margin-bottom: 30px; text-align: center; }
+        .gift-box { font-size: 80px; cursor: pointer; animation: pulse 1.5s infinite; margin: 20px 0; }
+        @keyframes pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.1); } }
+        .card { background: rgba(255, 255, 255, 0.05); border: 1px solid var(--gold-color); padding: 15px; border-radius: 15px; text-align: center; margin-bottom: 12px; width: 100%; max-width: 380px; }
+
+        /* الـ 50 سؤال */
+        #sky-canvas { position: absolute; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; }
+        .quiz-card { background: rgba(10, 10, 20, 0.9); border: 2px solid var(--gold-color); border-radius: 15px; padding: 25px 15px; width: 100%; max-width: 350px; text-align: center; z-index: 10; position: relative; }
+        .question-box { font-size: 1.4rem; line-height: 1.5; margin-bottom: 25px; min-height: 65px; color: #fff; font-family: 'Amiri', serif; font-weight: 700; text-shadow: 0 0 10px rgba(255,215,0,0.2); }
+        .quiz-btn-alt { width: 100%; padding: 14px; background: rgba(26, 26, 26, 1); border: 1px solid var(--gold-color); color: white; border-radius: 12px; margin-bottom: 10px; cursor: pointer; transition: 0.2s; font-family: 'Amiri', serif; font-weight: 700; font-size: 1.2rem; }
+        .correct-anim { background: #4CAF50 !important; border-color: #fff !important; transform: scale(1.05); }
+        .wrong-anim { background: var(--error-red) !important; border-color: #fff !important; animation: shake 0.4s ease-in-out; }
+        @keyframes shake { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-8px); } 50% { transform: translateX(8px); } 75% { transform: translateX(-8px); } }
+
+        /* صندوق مشاعري */
+        .grid-container-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; width: 100%; max-width: 450px; margin-top: 20px; }
+        .envelope { background: rgba(163, 0, 0, 0.2); border: 2px solid var(--gold-color); border-radius: 12px; padding: 12px; text-align: center; cursor: pointer; transition: 0.3s; display: flex; justify-content: center; align-items: center; min-height: 80px; box-shadow: 0 4px 10px rgba(0,0,0,0.3); }
+        .envelope:active { transform: scale(0.95); }
+        .envelope span { font-family: 'Reem Kufi'; font-size: 0.85rem; color: #fff; line-height: 1.3; }
+
+        #message-overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.85); z-index: 3000; justify-content: center; align-items: center; backdrop-filter: blur(5px); padding: 10px; }
+        .message-card-custom { background: #1a1a1a; border: 2px solid var(--gold-color); padding: 25px; border-radius: 20px; text-align: center; width: 85%; max-width: 310px; max-height: 80vh; overflow-y: auto; position: relative; animation: popIn 0.3s ease-out; box-shadow: 0 0 30px rgba(255, 215, 0, 0.3); }
+        @keyframes popIn { from { transform: scale(0.9); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+        .message-card-custom p { font-size: 1.2rem; line-height: 1.6; color: var(--gold-color); margin: 0; white-space: pre-wrap; direction: rtl; }
+        .signature-name { display: block; margin-top: 20px; font-size: 1.3rem; color: #fff; font-family: 'Reem Kufi'; border-top: 1px solid var(--gold-color); padding-top: 10px; }
+
+        /* ستايلات صفحة الشهادة الملكية الجديدة */
+        .certificate-container { padding: 5px; background: #0a0a0a; width: 100%; max-width: 550px; box-sizing: border-box; }
+        .certificate-border { border: 8px double var(--gold-color); padding: 3px; background: #111; position: relative; width: 100%; box-sizing: border-box; box-shadow: 0 0 30px rgba(0,0,0,0.8); }
+        .certificate-inner { border: 2px solid var(--dark-gold); padding: 30px 15px; text-align: center; background: linear-gradient(145deg, #151515, #0a0a0a); position: relative; z-index: 1; }
+        .recipient-name { font-size: clamp(2rem, 10vw, 3.5rem); color: #fff; margin: 15px 0; font-family: 'Reem Kufi'; text-shadow: 0 0 15px var(--gold-color); word-wrap: break-word; }
+        .award-text { font-size: clamp(1rem, 3.5vw, 1.3rem); line-height: 1.6; color: #eee; margin-bottom: 20px; padding: 0 10px; }
+        .footer-award { display: flex; justify-content: space-around; align-items: center; margin-top: 20px; gap: 10px; }
+        .signature-box { border-top: 1px solid var(--gold-color); padding-top: 5px; flex: 1; font-size: clamp(0.7rem, 2.5vw, 0.9rem); }
+        .seal { width: clamp(60px, 15vw, 85px); height: clamp(60px, 15vw, 85px); background: radial-gradient(circle, var(--gold-color), var(--dark-gold)); border-radius: 50%; display: flex; align-items: center; justify-content: center; color: #000; font-weight: bold; border: 2px dashed #000; box-shadow: 0 0 15px var(--gold-color); transform: rotate(-15deg); font-size: clamp(0.6rem, 2vw, 0.8rem); flex-shrink: 0; }
+        .name-container { text-align: center; margin-top: 20px; width: 100%; }
+        .decorated-name { font-family: 'Amiri', serif; font-size: clamp(2.5rem, 12vw, 4.5rem); font-weight: bold; color: var(--gold-color); text-shadow: 0 0 15px rgba(255, 215, 0, 0.6); letter-spacing: 2px; line-height: 1; }
+        .title-name { font-family: 'Reem Kufi', sans-serif; font-size: clamp(0.8rem, 3vw, 1.1rem); color: #ccc; letter-spacing: 5px; margin-top: 5px; opacity: 0.8; }
+        .action-btn { background: none; color: var(--gold-color); border: 1px solid var(--gold-color); padding: 12px 20px; border-radius: 50px; cursor: pointer; font-family: 'Reem Kufi'; font-size: 0.9rem; transition: 0.3s; text-decoration: none; flex: 1; max-width: 150px; text-align: center; }
+        .action-btn:hover { background: var(--gold-color); color: black; }
+        .download-btn { background: var(--gold-color); color: black; margin-top: 20px; }
+        .sparkle-cert { position: absolute; width: 100%; height: 100%; pointer-events: none; background: url('https://www.transparenttextures.com/patterns/stardust.png'); opacity: 0.15; top:0; left:0; }
+        /* 1. ستايل كرت الوعد المطور */
+.promise-card {
+    background: linear-gradient(145deg, #a30000, #660000) !important;
+    border: 2px solid var(--gold-color) !important;
+    box-shadow: 0 0 20px rgba(255, 215, 0, 0.4);
+    animation: gold-glow 2s infinite alternate;
+}
+
+@keyframes gold-glow {
+    from { box-shadow: 0 0 10px rgba(255, 215, 0, 0.3); }
+    to { box-shadow: 0 0 25px rgba(255, 215, 0, 0.6); }
+}
+
+/* 2. ستايل شات جوزك ضياء */
+#chat-window {
+    display: none; position: fixed; bottom: 20px; left: 20px; width: 320px; max-height: 450px;
+    background: #1a1a1a; border: 2px solid var(--gold-color); border-radius: 20px;
+    flex-direction: column; z-index: 4000; box-shadow: 0 0 30px rgba(0,0,0,1); overflow: hidden;
+    direction: rtl;
+}
+.chat-header { background: var(--royal-red); padding: 10px; text-align: center; color: var(--gold-color); font-family: 'Reem Kufi'; border-bottom: 1px solid var(--gold-color); }
+.chat-body { flex: 1; padding: 15px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; background: #0a0a0a; min-height: 250px; }
+.msg { padding: 8px 12px; border-radius: 15px; font-size: 0.9rem; max-width: 80%; line-height: 1.4; }
+.bot-msg { background: var(--royal-red); color: white; align-self: flex-start; border-bottom-left-radius: 2px; }
+.user-msg { background: var(--gold-color); color: black; align-self: flex-end; border-bottom-right-radius: 2px; }
+.chat-footer { padding: 10px; background: #1a1a1a; display: grid; grid-template-columns: 1fr 1fr; gap: 5px; }
+.chat-btn { background: none; border: 1px solid var(--gold-color); color: var(--gold-color); padding: 5px; border-radius: 10px; cursor: pointer; font-size: 0.8rem; font-family: 'Amiri'; }
+.typing { font-style: italic; font-size: 0.8rem; color: #aaa; margin-bottom: 5px; display: none; padding-right: 15px; }
+    </style>
+</head>
+<body onload="checkLoginSession()">
+
+
+    <div id="login-page" class="page active-page">
+        <div class="login-card">
+            <div class="profile-img"></div>
+            <h2 style="color:var(--gold-color); font-family:'Reem Kufi';">مملكة الحب الأبدية</h2>
+            <form id="loginForm">
+                <div class="input-group"><label>مقام الملك</label><input type="text" id="king" placeholder="⌯ 𝕯𝖎𝖆𝖆 ⌯" required></div>
+                <div class="input-group"><label>سمو الملكة</label><input type="text" id="queen" placeholder="⌯ 𝕸𝖔𝖓𝖆 ⌯" required></div>
+                <div class="input-group"><label>الباسورد</label><input type="password" id="pass" placeholder="⌯ الباسورد يروحي 🥹 ⌯" required></div>
+                <label class="remember-me"><input type="checkbox" id="remember"> حفظ الدخول لـ 24 ساعة 👑</label>
+                <button type="submit" class="login-btn">دخول للمملكة</button>
+            </form>
+            <p id="err" style="color:#ff4d4d; font-size:0.9rem; margin-top:15px; display:none;"></p>
+        </div>
+    </div>
+    
+    <div id="main-top-icons" class="top-icons">
+    <div class="mini-icon" onclick="toggleChat()">💬</div>
+    <div class="mini-icon" onclick="goPage('certificate-page')">📜</div>
+</div>
+
+    <div id="portal-page" class="page">
+        <div class="back-nav" onclick="logout()">🏠</div>
+        <div class="header"><h1>بوابة المملكة</h1><p style="text-align:center">الــمــلــڪــة مــنــى 👑</p></div>
+        <div class="menu-grid">
+            <div class="menu-item" onclick="goPage('memories-main')"><i>⏳</i><span>عمرنا مع بعض</span></div>
+            <div class="menu-item" onclick="goPage('game-50')"><i>❓</i><span>50 سؤال</span></div>
+            <div class="menu-item wide" onclick="goPage('love-cards')"><i>🃏</i><span>كروت حبنا يروحي</span></div>
+            </div>
+        
+    </div>
+
+    <div id="memories-main" class="page">
+        <div class="back-nav" onclick="goPage('portal-page')">➔</div>
+        <div id="main-content-section" style="width:100%; display:flex; flex-direction:column; align-items:center;">
+            <div class="header"><h1>مملكتنا الخاصة</h1><p style="color: white; text-align: center;"> الــمــلــڪــة مــنــى 👑</p></div>
+            <div class="timer-container">
+                <div style="color: var(--gold-color); font-size: 1.2rem; margin-bottom: 10px;">حكايتنا بدأت منذ 👇</div>
+                <div class="timer-grid">
+                    <div class="timer-box"><span id="years">00</span><label>سنة</label></div>
+                    <div class="timer-box"><span id="months">00</span><label>شهر</label></div>
+                    <div class="timer-box"><span id="days">00</span><label>يوم</label></div>
+                    <div class="timer-box"><span id="hours">00</span><label>ساعة</label></div>
+                    <div class="timer-box"><span id="minutes">00</span><label>دقيقة</label></div>
+                    <div class="timer-box"><span id="seconds">00</span><label>ثانية</label></div>
+                </div>
+            </div>
+            <div class="love-letter">أنتِ أجمل صدفة في حياتي، وبداية كل حاجة حلوة.. ربنا يخليكي ليا يا ملكة قلبي.</div>
+            <div class="login-btn" style="width:auto; padding:12px 30px;" onclick="showGiftPage()">الصفحة التانية يروحي🌝</div>
+        </div>
+        <div id="gift-page-section" style="display:none; flex-direction:column; align-items:center; width:100%;">
+            <div class="welcome-box">نورتي يا روحي</div>
+            <div class="gift-box" id="gift-icon" onclick="openGift()">🎁</div>
+            <div id="cards-container" style="display:none; width:100%; flex-direction:column; align-items:center;">
+            <div class="card">
+    <h3>⭐ ميلاد أميرة قلبي</h3>
+    <p>15/6/2005.. اليوم الذي ولدت فيه أجمل بنت في العالم، لتكون هي الصدفة اللي جملت عمري، والنعمة اللي بفضل أشكر ربنا عليها كل يوم.</p>
+</div>
+                <div class="card"><h3>أجمل تاريخ</h3><p>15/6/2012.. بداية حكايتنا اللي غيرت حياتي للأبد.</p></div>
+                <div class="card"><h3>يوم خطوبتنا</h3><p>12/6/2025.. اليوم اللي بقيتي فيه رسمي شريكة عمري.</p></div>
+                <div class="card"><h3>🌙 أول عيد لينا سوا</h3><p>20/3/2026.. كل سنة وأنتِ منورة حياتي.</p></div>
+                <div class="card promise-card"><h3>🤝 كرت الوعد الملكي</h3><p>أوعدك إني أفضل سندك وضهرك لآخر يوم في عمري يا منى.</p></div>
+                <button class="login-btn" onclick="backToTimer()">رجوع للعداد</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="game-50" class="page">
+        <canvas id="sky-canvas"></canvas>
+        <div class="back-nav" onclick="goPage('portal-page')" style="z-index:2001;">➔</div>
+        <h1 style="z-index:10; font-family:'Reem Kufi'; color:var(--gold-color); margin-top:40px;">تحدي الـ 50 سؤال 👑</h1>
+        <div class="quiz-card">
+            <div id="quiz-content">
+                <div class="question-box" id="question-text">⌯ هل أنتي مستعدة لاختبار الـ 50 سؤال؟ ⌯</div>
+                <div id="options-area"><button class="quiz-btn-alt" onclick="startQuiz()">⌯ ابدئي التحدي الآن 🚀 ⌯</button></div>
+            </div>
+            <div id="feedback" style="height:40px; margin-top:10px; font-weight:bold;"></div>
+            <div id="progress-text" style="color:var(--gold-color); margin-top:10px; font-family:'Amiri';"></div>
+        </div>
+    </div>
+
+    <div id="love-cards" class="page">
+        <div class="back-nav" onclick="goPage('portal-page')">➔</div>
+        <h1 style="margin-top:60px; color:var(--gold-color);">صندوق مشاعري 💌</h1>
+        <div class="grid-container-cards">
+            <div class="envelope" onclick="openMsg('miss')"><span>لما توحشيني 🥺</span></div>
+            <div class="envelope" onclick="openMsg('angry')"><span>لما نكون زعلانين 💔</span></div>
+            <div class="envelope" onclick="openMsg('bored')"><span>لما تحسي بملل 🥱</span></div>
+            <div class="envelope" onclick="openMsg('support')"><span>لما تحتاجي سند 💪</span></div>
+            <div class="envelope" onclick="openMsg('happy')"><span>لما تكوني فرحانة 😍</span></div>
+            <div class="envelope" onclick="openMsg('anxious')"><span>لما تكوني قلقانة 😰</span></div>
+            <div class="envelope" onclick="openMsg('cold')"><span>لما تحسي بالبرد ❄️</span></div>
+            <div class="envelope" onclick="openMsg('success')"><span>لما تنجحي في حاجة 🏆</span></div>
+            <div class="envelope" onclick="openMsg('busy')"><span>لما تكوني مشغولة 🏃‍♀️</span></div>
+            <div class="envelope" onclick="openMsg('sleep')"><span>قبل ما تنامي 🌙</span></div>
+        </div>
+    </div>
+
+    <div id="certificate-page" class="page">
+        <div class="back-nav" onclick="goPage('portal-page')">➔</div>
+        <div class="certificate-container" id="capture" style="margin-top: 50px;">
+            <div class="certificate-border">
+                <div class="sparkle-cert"></div>
+                <div class="certificate-inner">
+                    <p style="color: var(--gold-color); margin: 0; font-size: 0.8rem;">مملكة الحب الأبدي</p>
+                    <h1 style="color: var(--gold-color);">شهادة تقدير وإعزاز</h1>
+                    <p class="sub-title">تُمنح هذه الشهادة بكل فخر وحب إلى:</p>
+                    <div class="recipient-name">مـنـى</div>
+                    <div class="award-text">
+                        لقب <b>"سـت الـبـنـات"</b> وأفضل زوجة في العالم.<br>
+                        تقديراً لحبها الصادق، وصبرها الجميل، ولأنها النور الذي أضاء حياتي منذ <b>15/6/2012</b>.<br>
+                        أنتِ لستِ فقط زوجتي، بل أنتِ ملكة قلبي وحبيبتي للأبد.
+                    </div>
+                    <div class="footer-award">
+                        <div class="signature-box">التاريخ:<br><span style="color:var(--gold-color)">15 مارس 2026</span></div>
+                        <div class="seal">ختم<br>الملك</div>
+                        <div class="signature-box">توقيع الزوج:<br><span style="color:var(--gold-color)">مُحبكِ للأبد</span></div>
+                    </div>
+                    <div class="name-container">
+                        <div class="decorated-name">ضـيــــــــاء</div>
+                        <div class="title-name">الـمُـعـاوِن</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <button class="action-btn download-btn" onclick="downloadAward()">حفظ كصورة 📸</button>
+    </div>
+
+    <div id="message-overlay" onclick="closeMsgFromOutside(event)">
+        <div class="message-card-custom">
+            <p id="msg-text-p"></p>
+            <span class="signature-name">من ضياء لـ منى الملكة 👑</span>
+            <button class="login-btn" style="margin-top:20px; width:auto;" onclick="closeMsg()">اقفلي الظرف</button>
+        </div>
+    </div>
+
+    <script>
+        const $ = id => document.getElementById(id);
+
+        // وظائف فحص الجلسة والدخول
+        function checkLoginSession() {
+            const session = localStorage.getItem('royalSession');
+            if (session) {
+                const sessionData = JSON.parse(session);
+                if (new Date().getTime() - sessionData.time < 86400000) loginSuccess();
+                else localStorage.removeItem('royalSession');
+            }
+        }
+
+        $('loginForm').onsubmit = e => {
+            e.preventDefault();
+            const clean = t => t.replace(/\s+/g, '').replace(/[أإآ]/g, 'ا').replace(/ى/g, 'ي');
+            if(clean($('king').value).includes("ضيا") && clean($('queen').value).includes("مني") && $('pass').value==="15/6/2005") { 
+                if($('remember').checked) localStorage.setItem('royalSession', JSON.stringify({time: new Date().getTime()}));
+                loginSuccess(); 
+            } else { $('err').innerText = "البيانات غلط يروحي.."; $('err').style.display='block'; }
+        };
+
+        function loginSuccess() { goPage('portal-page'); $('topIcons').style.display = 'flex'; setInterval(createHeart, 400); updateTimer(); }
+        
+        function goPage(id) {
+    // 1. إخفاء كل الصفحات تماماً
+    const allPages = document.querySelectorAll('.page');
+    allPages.forEach(p => {
+        p.classList.remove('active-page');
+        p.style.display = 'none'; 
+    });
+
+    // 2. إظهار الصفحة المطلوبة ومحتواها
+    const target = document.getElementById(id);
+    if (target) {
+        target.classList.add('active-page');
+        target.style.display = 'flex';
+    }
+
+    // 3. تحكم أيقونات الشات والشهادة (تظهر في البوابة فقط)
+    const topIcons = document.getElementById('main-top-icons');
+    if (topIcons) {
+        if (id === 'portal-page') {
+            topIcons.style.setProperty('display', 'flex', 'important');
+        } else {
+            topIcons.style.setProperty('display', 'none', 'important');
+        }
+    }
+
+    if(id === 'game-50') initStars();
+    window.scrollTo(0,0);
+}
+
+        // العداد
+        function updateTimer() {
+            const start = new Date("2012-06-15T00:00:00"), now = new Date();
+            let y = now.getFullYear()-start.getFullYear(), m = now.getMonth()-start.getMonth(), d = now.getDate()-start.getDate();
+            if(d<0){ m--; d += new Date(now.getFullYear(), now.getMonth(), 0).getDate(); }
+            if(m<0){ y--; m += 12; }
+            const diff = now - start;
+            $('years').innerText = String(y).padStart(2,'0'); $('months').innerText = String(m).padStart(2,'0'); $('days').innerText = String(d).padStart(2,'0');
+            $('hours').innerText = String(Math.floor((diff/36e5)%24)).padStart(2,'0');
+            $('minutes').innerText = String(Math.floor((diff/6e4)%60)).padStart(2,'0');
+            $('seconds').innerText = String(Math.floor((diff/1e3)%60)).padStart(2,'0');
+        }
+        setInterval(updateTimer, 1000);
+
+        function showGiftPage() { $('main-content-section').style.display='none'; $('gift-page-section').style.display='flex'; }
+        function openGift() { $('gift-icon').style.display='none'; $('cards-container').style.display='flex'; confetti({particleCount:100}); }
+        function backToTimer() {
+    $('gift-page-section').style.display = 'none'; // إخفاء صفحة الهدايا
+    $('main-content-section').style.display = 'flex'; // إظهار العداد مرة أخرى
+    window.scrollTo(0,0); // الرجوع لأعلى الصفحة
+}
+
+        // لعبة الـ 50 سؤال (محفوظة بالكامل)
+        const questions = [
+            { q: "إيه التاريخ اللي بدأ فيه حبنا؟", opts: ["15/6/2012", "12/6/2014", "1/1/2012"], correct: 0 },
+            { q: "ضياء بيناديكي بإيه دايمًا؟", opts: ["الأميرة", "ست البنات", "الملكة"], correct: 1 },
+            { q: "إيه أكتر حاجة ضياء بيحبها فيكي؟", opts: ["ضحكتك", "طيبة قلبك", "كل حاجة فيكي"], correct: 2 },
+            { q: "أول هدية ضياء جابها كانت إيه؟", opts: ["ورد", "سلسلة", "برفان"], correct: 1 },
+            { q: "يوم الخطوبة كان تاريخه كام؟", opts: ["12/6/2025", "15/6/2025", "10/6/2025"], correct: 0 },
+            { q: "أكثر لون ضياء بيحب يشوفه عليكي؟", opts: ["الأحمر", "كل الالوان", "الأبيض"], correct: 1 },
+            { q: "ضياء بيحب يشرب إيه الصبح؟", opts: ["قهوة", "شاي", "نسكافيه"], correct: 2 },
+            { q: "أكثر أكلة ضياء بيطلبها منك؟", opts: ["مكرونة بشاميل", "حمام", "بيتزا"], correct: 1 },
+            { q: "مين اللي بيعترف بالحب أكتر؟", opts: ["ضياء", "منى", "إحنا الاتنين"], correct: 2 },
+            { q: "إيه هو اللقب المفضل لضياء؟", opts: ["المعاون", "الملك", "العسكري"], correct: 0 },
+            { q: "ضياء بيحب يسهر معاكي فين؟", opts: ["في كافيه", "في البيت", "على البحر"], correct: 1 },
+            { q: "إيه الكلمة اللي بتفرح ضياء منك؟", opts: ["يا عيوني", "بحبك", "يا جوزي"], correct: 2 },
+            { q: "أكتر حاجة بتعصب ضياء؟", opts: ["العناد", "التأخير", "الكذب"], correct: 0 },
+            { q: "ضياء بيشوفك بنته ولا حبيبته؟", opts: ["بنتي", "الاثنين معاً", "حبيبتي"], correct: 1 },
+            { q: "إيه أكثر مكان بنحب نروحله سوا؟", opts: ["التمشية", "الحديقة", "السينما"], correct: 0 },
+            { q: "ضياء بيحب يهزر معاكي إزاي؟", opts: ["بالكلام", "بالضحك", "بالمقالب"], correct: 2 },
+            { q: "أول كلمة ضياء قالها في أول مكالمة؟", opts: ["أهلاً", "ازيك", "وحشتيني"], correct: 1 },
+            { q: "إيه أكثر صفة ضياء بيفتخر بيها فيكي؟", opts: ["حنيتك", "ذكاءك", "صبرك"], correct: 0 },
+            { q: "ضياء بيحب شكل شعرك إزاي؟", opts: ["مفرود", "ملموم", "زي ما هو"], correct: 2 },
+            { q: "أكثر فصل ضياء بيحبه معاكي؟", opts: ["الصيف", "الشتا", "الربيع"], correct: 1 },
+            { q: "ضياء بيفكر فيكي قبل ما ينام؟", opts: ["طبعاً دايماً", "أحياناً", "لما يفتكر"], correct: 0 },
+            { q: "لما ضياء بيتعب بيحب يروح لمين؟", opts: ["أصحابه", "ينام", "منى"], correct: 2 },
+            { q: "أكثر ذكرى ضياء بيحب يفتكرها؟", opts: ["الخطوبة", "كل ذكرياتنا", "أول لقاء"], correct: 1 },
+            { q: "ضياء بيحب يسمع صوتك وإنتي..؟", opts: ["بتضحكي", "بتغني", "بتحكي له يومك"], correct: 0 },
+            { q: "لو ضياء جابلك ورد هيكون لونه إيه؟", opts: ["أبيض", "أحمر", "أصفر"], correct: 1 },
+            { q: "ضياء بيحب فيكي طريقتك في الـ..؟", opts: ["دلع", "لبس", "كلام"], correct: 0 },
+            { q: "إيه أكثر حاجة ضياء بيخاف عليكي منها؟", opts: ["زعلك", "الحسد", "كل حاجه"], correct: 2 },
+            { q: "إيه هو طموح ضياء الأكبر؟", opts: ["بيت سعيد", "الاثنين سوا", "نجاح مهني"], correct: 1 },
+            { q: "ضياء بيحب يشوف في عينيكي إيه؟", opts: ["الحب", "الفرحة", "اللمعة"], correct: 0 },
+            { q: "أكثر فيلم ضياء بيحبه؟", opts: ["أكشن", "رومانسي", "كوميدي"], correct: 0 },
+            { q: "ضياء بيحب ينام كام ساعة؟", opts: ["6 ساعات", "النوم الطبيعي", "8 ساعات"], correct: 1 },
+            { q: "إيه أكثر فاكهة ضياء بيحبها؟", opts: ["الموز", "فراولة", "تفاح"], correct: 0 },
+            { q: "ضياء بيحب ريحة إيه فيكي؟", opts: ["برفانك", "النضافة", "ريحتك الطبيعية"], correct: 2 },
+            { q: "لو ضياء حلم بحلم، هيكون عن مين؟", opts: ["شغله", "عنك أنتي", "عيلته"], correct: 1 },
+            { q: "ضياء بيحب يمسك إيدك وإحنا فين؟", opts: ["في كل مكان", "واحنا ماشيين", "في البيت"], correct: 0 },
+            { q: "إيه هي أكثر كلمة ضياء بيكررها؟", opts: ["يا روحي", "يا بنوتي", "ماشي"], correct: 1 },
+            { q: "ضياء بيحب الشوكولاتة ولا الحلويات؟", opts: ["شوكولاتة", "حلويات شرقية", "مش بيميل للسكر"], correct: 0 },
+            { q: "أكثر حاجة بتفرح ضياء في يومه؟", opts: ["رسالة منك", "خلص شغله", "نام بدري"], correct: 0 },
+            { q: "ضياء بيحب يلبس ساعة ولا خاتم؟", opts: ["خاتم", "ساعة", "الاتنين"], correct: 2 },
+            { q: "لو ضياء كتب قصة، هتكون عن إيه؟", opts: ["حياته", "البرمجة", "قصة حبنا"], correct: 2 },
+            { q: "ضياء بيحب يقضي يوم إجازته إزاي؟", opts: ["معاكي أنتي وبس", "خروج وسفر", "نوم وهدوء"], correct: 0 },
+            { q: "لو ضياء اختارلك لقب جديد يكون؟", opts: ["ست الكل", "نبض القلب", "نور الحياة"], correct: 1 },
+            { q: "إيه أكثر حاجة ضياء بيحب يسمعها منك الصبح؟", opts: ["صباح الخير", "دعوة حلوة", "وحشتني"], correct: 2 },
+            { q: "ضياء بيشوفك أجمل وإنتي لابسة؟", opts: ["لبس خروج", "أي حاجة منك حلوة", "لبس البيت"], correct: 1 },
+            { q: "إيه هو أكثر موقف ضياء مش بينساه ليكي؟", opts: ["كل تفاصيلك", "أول ضحكة", "وقفتك جنبه"], correct: 0 },
+            { q: "ضياء بيثق في مين أكتر حد في الدنيا؟", opts: ["نفسه", "أهله", "منى"], correct: 2 },
+            { q: "لو ضياء سافر، أكثر حاجة هيفتقدها؟", opts: ["وجودك جنبه", "الأكل", "الخروج"], correct: 0 },
+            { q: "ضياء بيحب فيكي ذكاءك ولا طيبتك؟", opts: ["ذكاءك", "طيبتك", "الاتنين بيكملوا بعض"], correct: 2 },
+            { q: "إيه هي كلمة السر اللي بينك وبين ضياء؟", opts: ["يا عيوني", "يا بابا", "أنت ملكي"], correct: 1 },
+            { q: "ضياء بيوعدك بإيه في الـ 50 سنة الجاية؟", opts: ["نفضل سوا", "كل الحب والسعادة", "تكوني ملكه"], correct: 2 }
+        ];
+
+        let curQ = 0;
+        function startQuiz() { curQ = 0; $('feedback').innerText=""; renderQ(); }
+        function renderQ() {
+            const q = questions[curQ];
+            $('question-text').innerText = `⌯ ${q.q} ⌯`;
+            $('progress-text').innerText = `السؤال ${curQ+1} من 50`;
+            $('options-area').innerHTML = '';
+            q.opts.forEach((o, i) => {
+                const b = document.createElement('button'); b.className='quiz-btn-alt'; b.innerText = `⌯ ${o} ⌯`;
+                b.onclick = function() {
+                    this.classList.remove('correct-anim', 'wrong-anim');
+                    if(i === q.correct) {
+                        this.classList.add('correct-anim');
+                        $('feedback').innerText="صح يا ست البنات ✅"; $('feedback').style.color="#4CAF50";
+                        confetti({particleCount:40}); curQ++;
+                        if(curQ < questions.length) setTimeout(renderQ, 700);
+                        else finishQuiz();
+                    } else {
+                        this.classList.add('wrong-anim');
+                        $('feedback').innerText="ركزي شوية ياروحي 😂..جربي تاني"; $('feedback').style.color="#ff3333";
+                        setTimeout(() => this.classList.remove('wrong-anim'), 500);
+                    }
+                };
+                $('options-area').appendChild(b);
+            });
+        }
+        function finishQuiz() { $('quiz-content').innerHTML="<h2 style='color:var(--gold-color);'>🏆 ملكة الـ 50 سؤال!</h2><p>أثبتي إنك عارفة كل تفاصيل ضياء. بحبك يا منى ❤️</p>"; confetti({particleCount:200}); }
+
+        // كروت المشاعر
+        const msgs = {
+            miss: "غمضي عينيكي.. أنا دلوقتي بكلم قلبك وبقولك إنك وحشاني أكتر ما أنتي متخيلة، ومستني اللحظة اللي نكون فيها سوا.",
+            angry: "لو فيه بينا زعل، فالدنيا في عيني بتبقى سودة وملهاش طعم. أنتي عارفة إني مأقدرش على بعدك ولا زعلك، وحقك على راسي وقلبي من جوه. سامحيني يا ست البنات.. بحبك.",
+            bored: "ملانة؟ طب تعالي نخطط لحاجة مجنونة نعملها سوا، أو فكريني بموقف مضحك حصل بينا. الدنيا معاكي مفيش فيها ملل يا روحي.",
+            support: "ارمي حمولك عليا وطمني قلبك، أنا عسكرك اللي واقف حارس ليكي طول العمر، وضهرك اللي مستحيل يتخلى عنك. أنتي مش لوحدك يا منى.",
+            happy: "فرحتك هي العيد الحقيقي لقلبي. مفيش منظر في الكون أجمل من ضحكتك وهي منورة وشك. يا رب دايماً مبسوطة يا وش السعد.",
+            anxious: "خدي نفس عميق يا روحي.. مفيش حاجة تستاهل قلقك وأنا جنبك. سيبي الحمل عليا وطمني قلبك، كل حاجة هتكون تمام.",
+            cold: "يا ريتني كنت جنبك دلوقتي عشان أدفيكي بقلبي. اتغطي كويس واشربي حاجة دافية، وافتكري إن حبي ليكي نار مابتنطفيش.",
+            success: "كنت واثق فيكي! أنتي دايمًا بتبهريني بشطارتك وقوتك. مبروك يا فخر حياتي، نجاحك هو نجاحي وأنا أكتر واحد فخور بيكي.",
+            busy: "عارف إن يومك زحمة، بس حبيت أقولك إنك في بالي في كل ثانية. ركزي في اللي بتعمليه يا بطلة، ومستنيكي تخلصي.",
+            sleep: "تصبحي على جنة تشبه قلبك.. نامي وانتي عارفة إن فيه قلب هنا مبيبطّلش يدعيلك ويحبك ويشيلك في عيونه. تصبحي على خيري."
+        };
+        function openMsg(t) { $('msg-text-p').innerText = msgs[t]; $('message-overlay').style.display='flex'; }
+        function closeMsg() { $('message-overlay').style.display='none'; }
+        function closeMsgFromOutside(e) { if(e.target === $('message-overlay')) closeMsg(); }
+
+        // وظيفة حفظ الشهادة كصورة
+        function downloadAward() {
+            const element = document.getElementById('capture');
+            const btn = document.querySelector('.download-btn');
+            const originalText = btn.innerText;
+            btn.innerText = "جاري التحميل...";
+            html2canvas(element, {
+                backgroundColor: "#0a0a0a",
+                scale: 3,
+                useCORS: true,
+                logging: false,
+                width: element.offsetWidth,
+                height: element.offsetHeight
+            }).then(canvas => {
+                const link = document.createElement('a');
+                link.download = 'شهادة_حب_منى.png';
+                link.href = canvas.toDataURL("image/png");
+                link.click();
+                btn.innerText = "تم الحفظ ✅";
+                setTimeout(() => btn.innerText = originalText, 2000);
+            }).catch(err => {
+                console.error("خطأ:", err);
+                btn.innerText = "فشل التحميل ❌";
+            });
+        }
+
+        // المؤثرات البصرية
+        function initStars() {
+            const c = $('sky-canvas'), ctx = c.getContext('2d');
+            c.width = window.innerWidth; c.height = window.innerHeight;
+            const stars = Array.from({length:60}, () => ({x:Math.random()*c.width, y:Math.random()*c.height, r:Math.random()*1.5, o:Math.random(), s:0.02}));
+            function draw() {
+                ctx.clearRect(0,0,c.width,c.height);
+                stars.forEach(s => {
+                    ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, Math.PI*2); ctx.fillStyle=`rgba(255,255,255,${s.o})`; ctx.fill();
+                    s.o += s.s; if(s.o>1 || s.o<0) s.s = -s.s;
+                });
+                if($('game-50').classList.contains('active-page')) requestAnimationFrame(draw);
+            }
+            draw();
+        }
+        function createHeart() {
+            const h = document.createElement('div'); h.className='heart-fall'; h.innerHTML='❤️';
+            h.style.left = Math.random()*100+'vw'; document.body.appendChild(h);
+            setTimeout(()=>h.remove(), 8000);
+        }
+        function logout() { localStorage.removeItem('royalSession'); location.reload(); }
+        function toggleChat() {
+    const chat = $('chat-window');
+    chat.style.display = chat.style.display === 'flex' ? 'none' : 'flex';
+}
+
+
+// وظيفة فتح وإغلاق الشات
+function toggleChat() {
+    const chat = document.getElementById('chat-window');
+    chat.style.display = (chat.style.display === 'flex') ? 'none' : 'flex';
+}
+
+function closeChat() { document.getElementById('chat-window').style.display = 'none'; }
+
+// وظيفة رد البوت "جوزك ضياء"
+function botReply(userText, botText) {
+    const body = document.getElementById('chat-body');
+    const typing = document.getElementById('typing-indicator');
+    
+    body.innerHTML += `<div class="msg user-msg">${userText}</div>`;
+    body.scrollTop = body.scrollHeight;
+    
+    typing.style.display = 'block';
+    
+    setTimeout(() => {
+        typing.style.display = 'none';
+        body.innerHTML += `<div class="msg bot-msg">${botText}</div>`;
+        body.scrollTop = body.scrollHeight;
+        confetti({particleCount: 20, spread: 50, origin: {y: 0.8}});
+    }, 1500);
+}
+
+// وظيفة الرجوع للعداد (إصلاح الزرار)
+function backToTimer() {
+    document.getElementById('gift-page-section').style.display = 'none';
+    document.getElementById('main-content-section').style.display = 'flex';
+    window.scrollTo(0,0);
+}
+    </script>
+    <div id="chat-window">
+    <div class="chat-header">👑 بوت جوزك ضياء</div>
+    <div class="chat-body" id="chat-body">
+        <div class="msg bot-msg">شبيك لبيك.. جوزك ضياء بين إيديكي يا ست البنات. اؤمري ياروحي؟ ❤️</div>
+    </div>
+    <div id="typing-indicator" class="typing">ضياء يكتب...</div>
+    <div class="chat-footer">
+        <button class="chat-btn" onclick="botReply('بتحبني؟', 'وأنا بموت فيكي يا منى.. أنتي النبض اللي عايش بيه.')">بتحبني؟</button>
+        <button class="chat-btn" onclick="botReply('الهدية فين؟', 'أنتي أجمل هدية ربنا رزقني بيها، وكل اللي جاي ليكي.')">الهدية فين؟</button>
+        <button class="chat-btn" onclick="botReply('ادعيلي', 'ربنا يباركلي فيكي ويخليكي ليا وميحرمنيش من ضحكتك أبداً.')">ادعيلي</button>
+        <button class="chat-btn" onclick="closeChat()">إغلاق</button>
+    </div>
+</div>
+</body>
+</html>
